@@ -52,6 +52,7 @@ Future<void> main() async {
 
 /// Set up the desktop window: compact default size, hidden from the taskbar
 /// when minimised to tray, and a native title bar.
+/// On macOS, starts hidden so the app can run as a silent background agent.
 Future<void> _configureDesktopWindow() async {
   if (!PlatformInfo.isDesktop) return;
   await windowManager.ensureInitialized();
@@ -63,8 +64,12 @@ Future<void> _configureDesktopWindow() async {
     titleBarStyle: TitleBarStyle.normal,
   );
   await windowManager.waitUntilReadyToShow(options, () async {
-    await windowManager.show();
-    await windowManager.focus();
+    // Start hidden on macOS so the app runs as a background agent.
+    // The window will be shown when the user opens it or a reminder fires.
+    if (!PlatformInfo.isMacOS) {
+      await windowManager.show();
+      await windowManager.focus();
+    }
   });
 }
 

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../core/constants/app_config.dart';
+import '../core/utils/platform_info.dart';
 import '../features/settings/domain/entities/app_settings.dart';
 import '../features/settings/presentation/controllers/settings_controller.dart';
 import 'di/app_coordinator.dart';
@@ -27,8 +29,19 @@ class _EyeGuardAppState extends ConsumerState<EyeGuardApp> {
   @override
   void initState() {
     super.initState();
-    // Navigate to the guided exercise whenever a reminder becomes due.
-    _dueSub = ref.read(appCoordinatorProvider).onReminderDue.listen((_) {
+    // When a reminder becomes due, show the window modally and navigate to exercise.
+    _dueSub = ref.read(appCoordinatorProvider).onReminderDue.listen((_) async {
+      if (!mounted) return;
+      // Force the window to front and focus it for the modal exercise experience.
+      if (PlatformInfo.isDesktop) {
+        try {
+          await windowManager.show();
+          await windowManager.focus();
+          await windowManager.setAlwaysOnTop(true);
+          await Future.delayed(const Duration(milliseconds: 200));
+          await windowManager.setAlwaysOnTop(false);
+        } catch (_) {}
+      }
       if (mounted) _router.push(AppRouter.exercise);
     });
   }

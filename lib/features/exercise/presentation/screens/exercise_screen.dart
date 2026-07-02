@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../../../../app/di/app_coordinator.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/reminder_messages.dart';
+import '../../../../core/utils/platform_info.dart';
 import '../../../reminder/domain/entities/reminder_event.dart';
 import '../widgets/animated_eye.dart';
 import '../widgets/progress_ring.dart';
@@ -95,11 +97,20 @@ class _ExerciseScreenState extends ConsumerState<ExerciseScreen>
   }
 
   void _close() {
+    // Pop the exercise modal and return to dashboard.
     if (context.canPop()) {
       context.pop();
     } else {
       context.go('/');
     }
+    // After a short delay, minimize the window back to tray on macOS.
+    Future.delayed(const Duration(milliseconds: 300)).then((_) async {
+      if (PlatformInfo.isDesktop && !context.mounted) {
+        try {
+          await windowManager.hide();
+        } catch (_) {}
+      }
+    });
   }
 
   @override
