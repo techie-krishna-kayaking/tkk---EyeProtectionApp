@@ -84,6 +84,7 @@ class TrayService with TrayListener, WindowListener {
   void onWindowClose() async {
     final bool prevent = await windowManager.isPreventClose();
     if (prevent) {
+      AppLogger.info('✅ Window close intercepted - hiding to tray instead of exiting.');
       await windowManager.hide();
     }
   }

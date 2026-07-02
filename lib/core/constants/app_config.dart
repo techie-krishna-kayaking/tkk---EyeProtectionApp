@@ -30,7 +30,8 @@ class AppConfig {
   static const List<int> exactReminderHours = <int>[10, 18, 19, 20, 21];
 
   /// Allowed reminder intervals (minutes) surfaced in Settings.
-  static const List<int> selectableIntervalsMinutes = <int>[30, 45, 60, 90, 120];
+  /// First two options (5, 10 min) are for testing; typical usage is 30+ min.
+  static const List<int> selectableIntervalsMinutes = <int>[5, 10, 30, 45, 60, 90, 120];
 
   /// After the microphone is released, wait inside this window (inclusive)
   /// before resurfacing a deferred reminder so we never interrupt the tail of

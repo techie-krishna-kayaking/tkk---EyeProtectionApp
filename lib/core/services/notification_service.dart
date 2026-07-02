@@ -90,6 +90,7 @@ class NotificationService {
     String? title,
     String? body,
   }) async {
+    AppLogger.info('📢 Showing reminder notification: "${title ?? ReminderMessages.notificationTitle}"');
     final AndroidNotificationDetails android = AndroidNotificationDetails(
       _channelId,
       _channelName,
@@ -108,12 +109,17 @@ class NotificationService {
       categoryIdentifier: 'eyeguard_reminder',
     );
 
-    await _plugin.show(
-      _reminderId,
-      title ?? ReminderMessages.notificationTitle,
-      body ?? '${AppConfig.appName} • ${ReminderMessages.notificationBody}',
-      NotificationDetails(android: android, iOS: darwin, macOS: darwin),
-    );
+    try {
+      await _plugin.show(
+        _reminderId,
+        title ?? ReminderMessages.notificationTitle,
+        body ?? '${AppConfig.appName} • ${ReminderMessages.notificationBody}',
+        NotificationDetails(android: android, iOS: darwin, macOS: darwin),
+      );
+      AppLogger.info('✅ Notification delivered to OS.');
+    } catch (e) {
+      AppLogger.warning('❌ Failed to show notification: $e');
+    }
   }
 
   void _onResponse(NotificationResponse response) {

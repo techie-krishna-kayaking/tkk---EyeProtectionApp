@@ -24,6 +24,30 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: <Widget>[
+            if (settings.useExactHourSchedule)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Card(
+                  color: Colors.blue.withOpacity(0.1),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Text(
+                          '💡 Testing tip',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'To test reminders quickly, toggle "Run at exact clock hours" OFF and select 5 min or 10 min from the interval dropdown. Then keep the app open and wait for the reminder to fire.',
+                          style: TextStyle(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             _Section(
               title: 'Reminders',
               child: Column(
@@ -42,7 +66,11 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Reminder interval'),
-                    subtitle: Text('Every ${settings.intervalMinutes} minutes'),
+                    subtitle: Text(
+                      settings.useExactHourSchedule
+                          ? 'Exact-hour schedule active (interval ignored for now)'
+                          : 'Every ${settings.intervalMinutes} minutes',
+                    ),
                     trailing: DropdownButton<int>(
                       value: settings.intervalMinutes,
                       underline: const SizedBox.shrink(),
@@ -50,7 +78,9 @@ class SettingsScreen extends ConsumerWidget {
                           .map(
                             (int m) => DropdownMenuItem<int>(
                               value: m,
-                              child: Text('$m min'),
+                              child: Text(
+                                m <= 10 ? '$m min (test)' : '$m min',
+                              ),
                             ),
                           )
                           .toList(),
