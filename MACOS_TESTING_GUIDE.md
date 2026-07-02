@@ -12,6 +12,53 @@ The macOS app now works as a **background agent** that stays alive and displays 
 
 ---
 
+## ⚠️ Critical: App Must Stay Running
+
+**The app window can be hidden, but the app PROCESS must be running for reminders to fire.**
+
+- If you **close the app completely** (quit from tray menu), reminders will NOT fire
+- If you **close the window** (press the red X button), the app stays alive in the background ✓
+- You can minimize or hide the window, but don't quit the app
+- Keep Console.app open to see when reminders fire
+
+---
+
+## 🧪 Quick Testing (5 or 10 minute intervals)
+
+### Why I Provided Quick Intervals
+
+With exact-hour scheduling (10:00, 18:00-21:00), you'd wait hours to test! Instead:
+
+1. **New Option**: Settings now include **5 min** and **10 min** intervals (marked "test")
+2. **Turn Off Exact Hours**: In Settings, toggle OFF **"Run at exact clock hours"**
+3. **Select 5 min or 10 min**: From the "Reminder interval" dropdown
+4. **Keep App Open**: Don't close the window or quit the app
+5. **Wait**: In 5-10 minutes, notification should appear
+6. **Check Console.app**: Watch for: `🔔 Reminder due at...` and `✅ Notification shown`
+
+### Step-by-Step Test Setup
+
+```
+Settings Screen:
+  ✅ Allow notifications: ENABLED (you already have this)
+  
+  Reminders section:
+    ❌ Toggle OFF: "Run at exact clock hours" 
+       (This was ON by default)
+    
+    ✓ Select: "Reminder interval" → "5 min (test)"
+       (Shows in dropdown now)
+    
+  System section:
+    ✅ "Start at login": You can keep this ON or OFF
+  
+  After changing these:
+    → App will re-arm scheduler for next 5-min reminder
+    → Console logs will show: "Scheduler started: every 5 min."
+```
+
+---
+
 ## Step-by-Step Testing
 
 ### 1. **Download & Install Latest DMG**
@@ -61,16 +108,26 @@ Then in Console:
 
 ### 6. **Wait for a Reminder (or Test Manually)**
 
-#### Option A: Wait for Next Scheduled Hour
-- Scheduled hours: **10:00, 18:00, 19:00, 20:00, 21:00**
-- At the next hour, you should see:
-  - 🔔 **Notification** in the top-right corner
-  - 🪟 **Exercise modal** pops up center-screen
-  - Cannot minimize or interact with anything else until you complete the exercise
+#### Option A: Quick Test (Recommended First Step)
+1. Go to **Settings** tab
+2. **Toggle OFF**: "Run at exact clock hours" 
+3. **Select** "Reminder interval" → **"5 min (test)"**
+4. Leave the app open for ~5 minutes
+5. You should see:
+   - 🔔 **Notification** in the top-right corner
+   - 🪟 **Exercise modal** pops up center-screen
+6. Check Console.app logs for:
+   ```
+   Scheduler started: every 5 min.
+   🔔 Reminder due at HH:MM:SS
+   ✅ Notification shown. Triggering exercise modal.
+   ```
 
-#### Option B: Trigger Manually (Immediate Test)
-1. Click the **tray icon** (top-right menu bar)
-2. Click **"Remind me now"**
+#### Option B: Wait for Next Scheduled Hour (If You Keep Exact Hours ON)
+- Scheduled hours: **10:00, 18:00, 19:00, 20:00, 21:00**
+- At the next hour, you should see the notification + exercise modal
+
+#### Option C: Trigger Manually (Immediate Test)
 3. Should immediately show the notification + exercise modal
 
 ### 7. **Complete the Exercise**
@@ -97,17 +154,53 @@ open -a "Activity Monitor"
 
 ## Troubleshooting
 
-### ❌ App Not in Activity Monitor / Not Running
-**Issue**: Process exited immediately
+### ❌ App Not Running / Process Exited
+**Issue**: After a few minutes, app is no longer in Activity Monitor
 
 **Fix**:
-1. Open Console.app (see Step 5)
-2. Launch app again
-3. Look for error messages (crash logs)
-4. Common issues:
-   - Notification permission denied → Grant in System Preferences
-   - Missing framework → Reinstall DMG
-   - Quarantine flag → Run: `xattr -d com.apple.quarantine /Applications/TKK\ EyeGuard.app`
+1. Click the tray icon (if visible) → "Open TKK EyeGuard"
+2. Or open Terminal and run:
+   ```bash
+   ps aux | grep -i eyeguard
+   # If nothing appears, app process is not running
+   ```
+3. If the app is quitting unexpectedly:
+   - Reinstall the DMG (app might be corrupted)
+   - Check Console.app for crash logs
+
+### ❌ Closed the App Window (Red X Button) — Is It Really Running?
+**What should happen**: Clicking the red X button **hides** the window, NOT quits the app
+- The process should still be running (check Activity Monitor or `ps aux`)
+- Tray icon should still be visible in menu bar
+- Reminders should still fire
+
+**If the process exited instead**:
+- There may be a crash; check Console.app logs
+- Verify notification permissions are granted
+- Try reopening from Finder
+
+### ❌ Quit the App (From Tray Menu)
+**Important**: Don't click **"Quit"** from the tray menu unless you want to stop the app
+- Only click **"Quit"** if you want to stop reminders completely
+- To pause temporarily, just close the window (red X button) — app stays alive ✓
+
+
+
+### ❌ No Notification after 5 or 10 Minutes (Test Mode)
+**Issue**: You enabled test mode (5 min interval, exact hours OFF) but no reminder after 5 minutes
+
+**Checklist**:
+1. ✅ App process running? → `ps aux | grep -i eyeguard`
+2. ✅ Tray icon visible in menu bar (top-right)?
+3. ✅ Settings changed and saved? → Try closing/reopening the app window
+4. ✅ Notification permission granted? → System Preferences → Notifications
+5. ✅ Keep app open? → Don't click "Quit" from tray menu
+6. ✅ Console logs showing scheduler restarted? → Check for "Scheduler started: every 5 min"
+
+**If still no notification**:
+- Click tray → **"Remind me now"** to test the notification path
+- If that works, the scheduler might not be reconfiguring properly (try app restart)
+- Check Console.app for errors (search "EyeGuard")
 
 ### ❌ No Notification at Reminder Time
 **Issue**: App is running but doesn't show notification
