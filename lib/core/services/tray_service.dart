@@ -21,20 +21,28 @@ class TrayService with TrayListener, WindowListener {
 
   /// Set up the tray icon, context menu and "hide instead of quit" behaviour.
   Future<void> init() async {
-    if (!PlatformInfo.supportsTray) return;
-
-    trayManager.addListener(this);
-    windowManager.addListener(this);
-    await windowManager.setPreventClose(true);
-
-    final String iconPath = Platform.isWindows
-        ? 'assets/icons/tray_icon.ico'
-        : 'assets/icons/tray_icon.png';
+    if (!PlatformInfo.supportsTray) {
+      AppLogger.info('Tray not supported on this platform.');
+      return;
+    }
 
     try {
+      AppLogger.info('🪟 Initializing tray service...');
+      trayManager.addListener(this);
+      windowManager.addListener(this);
+      AppLogger.info('✅ Added tray and window listeners.');
+
+      await windowManager.setPreventClose(true);
+      AppLogger.info('✅ Window prevent-close enabled - app will hide to tray when closed.');
+
+      final String iconPath = Platform.isWindows
+          ? 'assets/icons/tray_icon.ico'
+          : 'assets/icons/tray_icon.png';
+
       await trayManager.setIcon(iconPath);
       await trayManager.setToolTip(AppConfig.appName);
       await _buildMenu();
+      AppLogger.info('✅ Tray icon and menu initialized successfully.');
     } catch (e) {
       AppLogger.warning('Tray initialisation failed: $e');
     }
@@ -81,11 +89,20 @@ class TrayService with TrayListener, WindowListener {
 
   /// Hide to tray instead of terminating when the user closes the window.
   @override
-  void onWindowClose() async {
+  Future<void> onWindowClose() async {
+    AppLogger.info('🪟 Window close event triggered.');
     final bool prevent = await windowManager.isPreventClose();
+    AppLogger.info('Prevent close is set to: $prevent');
     if (prevent) {
-      AppLogger.info('✅ Window close intercepted - hiding to tray instead of exiting.');
-      await windowManager.hide();
+      AppLogger.info('✅ Window close prevented - hiding to tray instead of exiting.');
+      try {
+        await windowManager.hide();
+        AppLogger.info('✅ Window hidden successfully.');
+      } catch (e) {
+        AppLogger.warning('Failed to hide window: $e');
+      }
+    } else {
+      AppLogger.warning('⚠️ Prevent close is FALSE - window will quit the app!');
     }
   }
 
