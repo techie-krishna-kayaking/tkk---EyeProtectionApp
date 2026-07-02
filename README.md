@@ -188,7 +188,24 @@ Architecture already supports these future additions:
 
 ---
 
-## 🤝 Contributing
+## � Testing
+
+### macOS Testing Guide
+
+Before filing issues, please follow the [macOS Testing Guide](MACOS_TESTING_GUIDE.md):
+
+1. **Download & Install**: Get the latest `.dmg` from [Build Artifacts](../../actions/workflows/build-artifacts.yml)
+2. **Grant Permissions**: Allow notifications when prompted by System Preferences
+3. **Verify Running**: Check Activity Monitor or use `ps aux | grep -i eyeguard`
+4. **Check Logs**: Open Console.app and search for "EyeGuard" to see startup events
+5. **Test Reminders**: Wait for a scheduled hour (10:00, 18:00–21:00) or click **"Remind me now"** from the tray menu
+6. **Verify Exercise Modal**: App should pop up center-screen with a guided 30-second routine
+
+Full troubleshooting steps, console output examples, and feature verification are in the [guide](MACOS_TESTING_GUIDE.md).
+
+---
+
+## �🤝 Contributing
 
 Contributions are welcome! Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and our
 [Code of Conduct](CODE_OF_CONDUCT.md). Run `dart format . && flutter analyze &&
