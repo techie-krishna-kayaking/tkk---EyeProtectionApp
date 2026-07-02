@@ -28,7 +28,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
           defaultValue: AppConfig.defaultInterval.inMinutes) as int,
       useExactHourSchedule: _box.get(_kExactSchedule, defaultValue: true) as bool,
       exactReminderHours:
-        (_box.get(_kExactHours, defaultValue: AppConfig.exactReminderHours)
+        (_box.get(_kExactHours, defaultValue: <int>[])
             as List<dynamic>)
           .cast<int>(),
       launchAtStartup: _box.get(_kStartup, defaultValue: true) as bool,

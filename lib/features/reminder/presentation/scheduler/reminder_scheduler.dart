@@ -32,7 +32,7 @@ class ReminderScheduler {
   StreamSubscription<bool>? _micSub;
   Duration _interval = AppConfig.defaultInterval;
   bool _useExactHours = true;
-  List<int> _exactHours = AppConfig.exactReminderHours;
+  List<int> _exactHours = <int>[];
   bool _respectMeetings = true;
   bool _pendingDeferred = false;
   DateTime? _nextDueAt;
