@@ -107,12 +107,16 @@ class ReminderScheduler {
     // Calculate next hour boundary (HH:00) from now.
     final DateTime now = DateTime.now();
     
-    // If we're at exactly HH:00, or past HH:00, next reminder is at (HH+1):00
+    // Add 1 hour and round down to the hour boundary (MM:SS.mmm → 00:00.000).
+    // This handles midnight rollover correctly (11 PM + 1h = 12 AM next day).
+    final DateTime nextHourApprox = now.add(const Duration(hours: 1));
     final DateTime nextHour = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      now.hour + 1,
+      nextHourApprox.year,
+      nextHourApprox.month,
+      nextHourApprox.day,
+      nextHourApprox.hour,
+      0,
+      0,
     );
 
     _timer?.cancel();
@@ -131,11 +135,13 @@ class ReminderScheduler {
   }
 
   void _fireOrDefer() {
+    AppLogger.info('⏰ Timer fired! Checking if microphone is in use...');
     if (_respectMeetings && _micService.isInUse) {
       _pendingDeferred = true;
       AppLogger.info('Reminder deferred — microphone in use.');
       return;
     }
+    AppLogger.info('✅ Timer fired and mic is free (or not monitored). Emitting onDue event.');
     _emitDue();
   }
 
