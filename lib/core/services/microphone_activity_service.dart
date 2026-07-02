@@ -61,6 +61,10 @@ class MicrophoneActivityService {
     } on PlatformException catch (e) {
       AppLogger.warning('Mic detection unavailable: ${e.message}');
       _emit(false);
+    } catch (e) {
+      // Catch MissingPluginException and other exceptions
+      AppLogger.warning('Mic detection unavailable (native code missing): $e');
+      _emit(false);
     }
   }
 
