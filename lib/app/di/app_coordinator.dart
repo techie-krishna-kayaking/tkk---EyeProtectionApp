@@ -55,12 +55,14 @@ class AppCoordinator {
   }
 
   Future<void> _handleDue(DateTime dueAt) async {
+    AppLogger.info('🔔 Reminder due at $dueAt - showing notification and exercise modal');
     final settings = _ref.read(settingsControllerProvider);
     await _notifications.showReminder(
       withSound: settings.notificationSound,
       title: ReminderMessages.softHourTitle(dueAt),
       body: ReminderMessages.softHourBody(dueAt),
     );
+    AppLogger.info('✅ Notification shown. Triggering exercise modal.');
     if (!_reminderDue.isClosed) _reminderDue.add(null);
   }
 

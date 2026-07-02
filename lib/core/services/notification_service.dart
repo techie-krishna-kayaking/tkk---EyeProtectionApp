@@ -63,7 +63,7 @@ class NotificationService {
       settings,
       onDidReceiveNotificationResponse: _onResponse,
     );
-    AppLogger.info('NotificationService initialised.');
+    AppLogger.info('NotificationService initialised with notification categories and handlers.');
   }
 
   /// Ask the OS for notification permission (Android 13+, iOS, macOS).

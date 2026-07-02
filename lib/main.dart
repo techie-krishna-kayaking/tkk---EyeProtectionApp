@@ -70,6 +70,7 @@ Future<void> _configureDesktopWindow() async {
       await windowManager.show();
       await windowManager.focus();
     }
+    AppLogger.info('Desktop window ready (hidden on macOS, visible on other platforms)');
   });
 }
 
