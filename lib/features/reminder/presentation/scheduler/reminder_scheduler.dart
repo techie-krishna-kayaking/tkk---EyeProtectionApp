@@ -55,7 +55,7 @@ class ReminderScheduler {
     _micSub ??= _micService.stream.listen(_onMicChanged);
     _armNextByPolicy();
     AppLogger.info(_useExactHours
-        ? 'Scheduler started: exact hours ${_exactHours.join(', ')}.'
+        ? 'Scheduler started: hourly reminders (every hour on the hour).'
         : 'Scheduler started: every ${interval.inMinutes} min.');
   }
 
@@ -104,41 +104,30 @@ class ReminderScheduler {
   }
 
   void _armForNextExactHour() {
+    // Calculate next hour boundary (HH:00) from now.
     final DateTime now = DateTime.now();
-    DateTime? next;
-
-    for (final int hour in _exactHours) {
-      final DateTime candidate = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        hour,
-      );
-      if (candidate.isAfter(now)) {
-        next = candidate;
-        break;
-      }
-    }
-
-    next ??= DateTime(
+    
+    // If we're at exactly HH:00, or past HH:00, next reminder is at (HH+1):00
+    final DateTime nextHour = DateTime(
       now.year,
       now.month,
-      now.day + 1,
-      _exactHours.first,
+      now.day,
+      now.hour + 1,
     );
 
     _timer?.cancel();
-    _nextDueAt = next;
-    _timer = Timer(next.difference(now), _fireOrDefer);
+    _nextDueAt = nextHour;
+    final Duration delayUntilNextHour = nextHour.difference(now);
+    _timer = Timer(delayUntilNextHour, _fireOrDefer);
+    AppLogger.info(
+      'Hourly reminder armed for ${nextHour.hour.toString().padLeft(2, '0')}:00 (in ${delayUntilNextHour.inMinutes}m ${delayUntilNextHour.inSeconds % 60}s).',
+    );
   }
 
   List<int> _normalizeHours(List<int> hours) {
-    final List<int> cleaned = hours
-        .where((int h) => h >= 0 && h <= 23)
-        .toSet()
-        .toList()
-      ..sort();
-    return cleaned.isEmpty ? AppConfig.exactReminderHours : cleaned;
+    // Hourly mode ignores the hours list; always fires at every hour boundary.
+    // This method kept for backward compatibility but no longer used.
+    return <int>[];
   }
 
   void _fireOrDefer() {

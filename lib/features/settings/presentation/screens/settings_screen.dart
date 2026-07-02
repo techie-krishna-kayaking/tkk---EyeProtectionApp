@@ -24,52 +24,35 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: <Widget>[
-            if (settings.useExactHourSchedule)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Card(
-                  color: Colors.blue.withOpacity(0.1),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const Text(
-                          '💡 Testing tip',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'To test reminders quickly, toggle "Run at exact clock hours" OFF and select 5 min or 10 min from the interval dropdown. Then keep the app open and wait for the reminder to fire.',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
             _Section(
               title: 'Reminders',
               child: Column(
                 children: <Widget>[
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Run at exact clock hours'),
-                    subtitle: Text(
-                      settings.useExactHourSchedule
-                          ? 'Enabled: ${settings.exactReminderHours.map((int h) => '${h.toString().padLeft(2, '0')}:00').join(', ')}'
-                          : 'Disabled: use interval-based reminders.',
-                    ),
-                    value: settings.useExactHourSchedule,
-                    onChanged: controller.setUseExactHourSchedule,
-                  ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Reminder interval'),
+                    title: const Text('Hourly reminders'),
+                    subtitle: const Text(
+                      'At every hour on the hour (10:00, 11:00, 12:00, etc.)',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    '💡 First reminder fires at the next hour after app launch.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Test Mode',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Quick test reminder'),
                     subtitle: Text(
-                      settings.useExactHourSchedule
-                          ? 'Exact-hour schedule active (interval ignored for now)'
-                          : 'Every ${settings.intervalMinutes} minutes',
+                      'Every ${settings.intervalMinutes} minutes (for testing only)',
                     ),
                     trailing: DropdownButton<int>(
                       value: settings.intervalMinutes,
@@ -88,6 +71,11 @@ class SettingsScreen extends ConsumerWidget {
                         if (value != null) controller.setInterval(value);
                       },
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'ℹ️ Hourly mode is production default. Use test intervals to verify reminders work before switching back.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,

@@ -25,9 +25,9 @@ class AppConfig {
   /// Default reminder cadence.
   static const Duration defaultInterval = Duration(minutes: 60);
 
-  /// Exact-hour schedule (24h clock) used when precise clock-time reminders
-  /// are enabled.
-  static const List<int> exactReminderHours = <int>[10, 18, 19, 20, 21];
+  /// Hourly reminders fire at every hour boundary (HH:00).
+  /// This is the production default (e.g., 9:15 AM start → first reminder at 10:00 AM).
+  static const bool defaultUseHourlySchedule = true;
 
   /// Allowed reminder intervals (minutes) surfaced in Settings.
   /// First two options (5, 10 min) are for testing; typical usage is 30+ min.

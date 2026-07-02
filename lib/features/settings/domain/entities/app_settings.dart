@@ -9,7 +9,7 @@ class AppSettings extends Equatable {
   const AppSettings({
     this.intervalMinutes = 60,
     this.useExactHourSchedule = true,
-    this.exactReminderHours = AppConfig.exactReminderHours,
+    this.exactReminderHours = const <int>[],
     this.launchAtStartup = true,
     this.notificationSound = true,
     this.respectMeetingDetection = true,
