@@ -1,14 +1,14 @@
 # macOS Testing Guide
 
-## What Was Fixed
+## 🎯 How It Works Now
 
-The macOS app now works as a **background agent** that stays alive and displays exercise reminders as **force-front modals**:
+**Hourly Reminders — Every Hour On The Hour**
 
-1. **App Lifecycle**: Starts hidden on launch, runs as a background process
-2. **Tray Integration**: System tray icon in menu bar (click to manage)
-3. **Reminders**: Fires at exact clock hours (10:00, 18:00, 19:00, 20:00, 21:00)
-4. **Exercise Modal**: Pops up center-screen, forces attention, auto-closes after completion
-5. **Auto-Hide**: Window hides back to tray after exercise completes
+- App launches at **9:15 AM** → First reminder at **10:00 AM** ✅
+- Next reminder at **11:00 AM** ✅
+- Then **12:00 PM, 1:00 PM, 2:00 PM**, etc. (every hour until you turn off the computer)
+- **If in a meeting** (microphone detected) → Reminder skipped for that hour
+- **If you quit the app** → Reminders stop (no background process running)
 
 ---
 
@@ -25,36 +25,38 @@ The macOS app now works as a **background agent** that stays alive and displays 
 
 ## 🧪 Quick Testing (5 or 10 minute intervals)
 
-### Why I Provided Quick Intervals
+### Why Test Intervals Exist
 
-With exact-hour scheduling (10:00, 18:00-21:00), you'd wait hours to test! Instead:
+By default, the app uses **hourly-on-the-hour mode**. To test reminders work **without waiting 1 hour**:
 
-1. **New Option**: Settings now include **5 min** and **10 min** intervals (marked "test")
-2. **Turn Off Exact Hours**: In Settings, toggle OFF **"Run at exact clock hours"**
-3. **Select 5 min or 10 min**: From the "Reminder interval" dropdown
-4. **Keep App Open**: Don't close the window or quit the app
-5. **Wait**: In 5-10 minutes, notification should appear
-6. **Check Console.app**: Watch for: `🔔 Reminder due at...` and `✅ Notification shown`
+1. Go to **Settings** → **Test Mode** section
+2. Toggle interval to **5 min** or **10 min**
+3. The app will remind you every 5/10 minutes instead (for testing only)
+4. Once verified, switch back to **Settings** (hourly mode, no settings needed)
+
+---
 
 ### Step-by-Step Test Setup
 
 ```
-Settings Screen:
-  ✅ Allow notifications: ENABLED (you already have this)
+App is launched with HOURLY MODE by default ✅
+(No configuration needed for normal use)
+
+To quickly verify hourly reminders work:
+  Test Mode section (in Settings):
+    ✓ Click "Quick test reminder" dropdown
+    ✓ Select "5 min (test)" or "10 min (test)"
   
-  Reminders section:
-    ❌ Toggle OFF: "Run at exact clock hours" 
-       (This was ON by default)
-    
-    ✓ Select: "Reminder interval" → "5 min (test)"
-       (Shows in dropdown now)
-    
-  System section:
-    ✅ "Start at login": You can keep this ON or OFF
-  
-  After changing these:
-    → App will re-arm scheduler for next 5-min reminder
-    → Console logs will show: "Scheduler started: every 5 min."
+  After changing:
+    → App will re-arm for next 5-min test reminder
+    → Console logs: "Scheduler started: every 5 min."
+    → After app is verified working, switch back to hourly
+```
+
+**Then, to return to normal hourly mode**:
+```
+Settings → Test Mode → "Quick test reminder" → [Any option]
+(But hourly mode will resume after app restart or when you close it)
 ```
 
 ---
@@ -72,23 +74,11 @@ When first launched, macOS will prompt:
 - **"TKK EyeGuard would like to send notifications"** → Click **Allow**
 - This is **required** for reminders to work
 
-### 3. **Check App Running**
-After launching, the **main window should NOT be visible** (that's expected on macOS):
-
-**Verify app is running:**
-```bash
-# In Terminal, run:
-ps aux | grep -i eyeguard
-# or
-ps aux | grep -i "tkk"
-```
-
-**Expected output:** You should see a process named something like `TKKEyeGuard` or `eyeguard`
-
 ### 4. **Check Tray Icon**
 Look at **top-right of menu bar** (next to system icons like time, WiFi, battery):
 - Should see a **small eye icon** 🔍 or 👀
 - Click it to open the context menu
+- Status: App is running and ready for hourly reminders
 
 ### 5. **Open Console to See Logs**
 To debug, open **Console.app** and watch for startup messages:
@@ -108,26 +98,38 @@ Then in Console:
 
 ### 6. **Wait for a Reminder (or Test Manually)**
 
-#### Option A: Quick Test (Recommended First Step)
+#### Option A: Quick Test (Recommended First Step) — 5 or 10 Minutes
 1. Go to **Settings** tab
-2. **Toggle OFF**: "Run at exact clock hours" 
-3. **Select** "Reminder interval" → **"5 min (test)"**
-4. Leave the app open for ~5 minutes
+2. Scroll to **Test Mode** section
+3. **Select** "Quick test reminder" → **"5 min (test)"**
+4. **IMPORTANT**: Keep the app open for ~5 minutes (don't close the window)
 5. You should see:
    - 🔔 **Notification** in the top-right corner
    - 🪟 **Exercise modal** pops up center-screen
 6. Check Console.app logs for:
    ```
    Scheduler started: every 5 min.
+   Hourly reminder armed for HH:MM (in Xm Ys).
    🔔 Reminder due at HH:MM:SS
    ✅ Notification shown. Triggering exercise modal.
    ```
 
-#### Option B: Wait for Next Scheduled Hour (If You Keep Exact Hours ON)
-- Scheduled hours: **10:00, 18:00, 19:00, 20:00, 21:00**
-- At the next hour, you should see the notification + exercise modal
+#### Option B: Wait for Next Hour Boundary (Production Default)
+- App is already set to **hourly mode** by default
+- No settings needed!
+- If you launch at 9:15 AM → next reminder at **10:00 AM**
+- Then 11:00 AM, 12:00 PM, etc.
+- Watch Console.app logs for:
+  ```
+  Scheduler started: hourly reminders (every hour on the hour).
+  Hourly reminder armed for 10:00 (in XXm YYs).
+  🔔 Reminder due at 10:00:00
+  ✅ Notification shown. Triggering exercise modal.
+  ```
 
-#### Option C: Trigger Manually (Immediate Test)
+#### Option C: Trigger Manually (Immediate Test, Any Time)
+1. Click the **tray icon** (top-right menu bar)
+2. Click **"Remind me now"**
 3. Should immediately show the notification + exercise modal
 
 ### 7. **Complete the Exercise**
@@ -186,28 +188,25 @@ open -a "Activity Monitor"
 
 
 
-### ❌ No Notification after 5 or 10 Minutes (Test Mode)
-**Issue**: You enabled test mode (5 min interval, exact hours OFF) but no reminder after 5 minutes
+### ❌ No Notification at Expected Hour
+**Issue**: You started the app at 9:15 AM, but didn't see a notification at 10:00 AM
 
 **Checklist**:
-1. ✅ App process running? → `ps aux | grep -i eyeguard`
-2. ✅ Tray icon visible in menu bar (top-right)?
-3. ✅ Settings changed and saved? → Try closing/reopening the app window
-4. ✅ Notification permission granted? → System Preferences → Notifications
-5. ✅ Keep app open? → Don't click "Quit" from tray menu
-6. ✅ Console logs showing scheduler restarted? → Check for "Scheduler started: every 5 min"
+1. ✅ App process running at 10:00 AM? → `ps aux | grep -i eyeguard`
+2. ✅ Tray icon visible in menu bar?
+3. ✅ Notification permission granted? → System Preferences → Notifications → TKK EyeGuard
+4. ✅ Do Not Disturb is OFF? → Click the 🔊 icon in top-right
+5. ✅ Did you quit the app? → If you clicked "Quit" from tray menu, process is not running
+6. ✅ Check Console logs for:
+   - `Scheduler started: hourly reminders...`
+   - `Hourly reminder armed for 10:00...`
+   - `🔔 Reminder due at 10:00:00`
 
-**If still no notification**:
-- Click tray → **"Remind me now"** to test the notification path
-- If that works, the scheduler might not be reconfiguring properly (try app restart)
-- Check Console.app for errors (search "EyeGuard")
+**If missing a specific hour's reminder**:
+- Check if you were in a meeting (microphone in use) → Reminder deferred
+- Check if app was closed at that time → No reminders until reopened
 
-### ❌ No Notification at Reminder Time
-**Issue**: App is running but doesn't show notification
 
-**Possible causes**:
-1. **Notification permission not granted**
-   - System Preferences → Notifications → TKK EyeGuard → Allow
    - Check "Show in Notification Center" is enabled
 2. **Do Not Disturb is ON**
    - Click 🔊 or 🔕 icon in top-right, disable Do Not Disturb
@@ -233,10 +232,12 @@ This is correct behavior if you're in a call/meeting. App will surface the remin
 ## Next Steps / Feature Requests
 
 - ✅ App stays alive (background agent)
-- ✅ Reminders fire at exact hours
+- ✅ Hourly reminders on-the-hour (next hour after launch)
 - ✅ Exercise pops up as modal
+- ✅ Auto-hides after completion
+- ✅ Test intervals for quick verification
 - ⭕ Consider: Persistent tray menu (always visible)
-- ⭕ Consider: Analytics dashboard in app
+- ⭕ Consider: Analytics dashboard in app (daily/weekly stats)
 - ⭕ Consider: Weekly exercise report
 
 ---
