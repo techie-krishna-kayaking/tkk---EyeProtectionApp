@@ -81,6 +81,22 @@ jobs:
           cache: true
       - run: flutter config --enable-macos-desktop
       - run: flutter create --project-name tkk_eyeguard --platforms=macos .
+      - name: Keep app alive when last window closes (macOS)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path('macos/Runner/AppDelegate.swift')
+          s = p.read_text()
+          old = 'override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {\n    return true\n  }'
+          new = 'override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {\n    return false\n  }'
+          if old in s:
+              s = s.replace(old, new)
+          else:
+              s = s.replace('return true', 'return false')
+          p.write_text(s)
+          print('Patched macos/Runner/AppDelegate.swift to return false')
+          PY
       - run: flutter pub get
       - name: Build macOS release
         run: flutter build macos --release

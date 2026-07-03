@@ -56,6 +56,10 @@ Future<void> main() async {
 Future<void> _configureDesktopWindow() async {
   if (!PlatformInfo.isDesktop) return;
   await windowManager.ensureInitialized();
+  if (PlatformInfo.isMacOS) {
+    // Ensure close is intercepted even before tray service fully initializes.
+    await windowManager.setPreventClose(true);
+  }
   const WindowOptions options = WindowOptions(
     size: Size(420, 720),
     minimumSize: Size(380, 600),
