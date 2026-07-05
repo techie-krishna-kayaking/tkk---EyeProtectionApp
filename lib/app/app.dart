@@ -144,11 +144,7 @@ class _EyeGuardAppState extends ConsumerState<EyeGuardApp> {
                 data: MediaQuery.of(context).copyWith(
                   textScaler: TextScaler.linear(_uiScale),
                 ),
-                child: Transform.scale(
-                  scale: _uiScale,
-                  alignment: Alignment.topCenter,
-                  child: appChild,
-                ),
+                child: appChild,
               ),
             ),
           ),
